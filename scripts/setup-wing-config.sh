@@ -18,10 +18,9 @@ mkdir -p "${CONFIG_DIR}"
 # `wing` refuses to start a session (exit 78), so the model the action was told to
 # run on has to be declared on the provider, not only on the agent.
 #
-# The document is rendered through PyYAML (a wing-agent dependency) rather than a
-# heredoc: model names are user input and may carry YAML metacharacters
-# (`Qwen/Qwen3.5:32B`, `#`, quotes) that hand-written quoting would mangle.
-python3 - "${CONFIG_FILE}" <<'PY'
+# PyYAML handles model names with YAML metacharacters such as
+# `Qwen/Qwen3.5:32B`, `#` and quotes.
+"${WING_PYTHON:-python3}" -I - "${CONFIG_FILE}" <<'PY'
 import os
 import sys
 

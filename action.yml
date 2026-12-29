@@ -66,6 +66,7 @@ runs:
   using: 'composite'
   steps:
     - name: Setup Python
+      id: setup_python
       uses: actions/setup-python@v5
       with:
         python-version: '3.12'
@@ -73,6 +74,7 @@ runs:
     - name: Install wing CLI
       shell: bash
       env:
+        WING_PYTHON: ${{ steps.setup_python.outputs.python-path }}
         WING_VERSION: ${{ inputs.wing_version }}
         WING_HOME_DIR: ${{ runner.temp }}/wing-home
       run: |
@@ -117,6 +119,7 @@ runs:
     - name: Setup wing config
       shell: bash
       env:
+        WING_PYTHON: ${{ steps.setup_python.outputs.python-path }}
         LLM_API_KEY: ${{ inputs.llm_api_key }}
         LLM_BASE_URL: ${{ inputs.llm_base_url }}
         MODEL: ${{ inputs.model }}
