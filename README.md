@@ -98,7 +98,7 @@ Open a Pull Request and watch your bot in action! 🎉
 
 ## How It Works
 
-1. **Install wing CLI** — `pip install wing-agent`
+1. **Install wing CLI and config dependencies** — `python3 -m pip install wing-agent PyYAML`
 2. **Authenticate** — Generate installation token via `actions/create-github-app-token@v3`
 3. **Isolate** — Set `HOME` to `${{ runner.temp }}/wing-home` to avoid polluting the runner
 4. **Configure** — Write `~/.wing/core/config.yaml` with the LLM provider, its model catalog and the agent

@@ -29,14 +29,15 @@ jobs:
       - name: Lint YAML files
         run: yamllint -d relaxed action.yml examples/*.yml
 
-  # Guards the config the action writes against the wing version users actually
-  # get (latest from PyPI). wing >= 0.7.0 derives the model catalog from
-  # configuration alone, so a provider without `providers[].models` boots the
-  # gateway in setup mode and `wing` refuses to start a session — the action dies
-  # with exit 78 before review even begins. `wing config doctor` asks the same
-  # preflight the CLI asks, which is why it is the assertion here.
+  # Keep testing 0.11.0 alongside latest because its wheels omit PyYAML.
+  # `wing config doctor` checks the same preflight as the CLI. Without
+  # providers[].models the gateway stays in setup mode and sessions exit 78.
   config-guard:
+    name: config-guard (${{ matrix.wing_version || 'latest' }})
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        wing_version: ['', '0.11.0']
     steps:
       - uses: actions/checkout@v4
 
@@ -44,13 +45,21 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install wing-agent (latest release)
-        run: pip install wing-agent
+      - name: Create a clean Python environment
+        run: |
+          python3 -m venv "${RUNNER_TEMP}/venv"
+          echo "${RUNNER_TEMP}/venv/bin" >> "${GITHUB_PATH}"
+
+      - name: Install the action dependencies
+        env:
+          WING_VERSION: ${{ matrix.wing_version }}
+          WING_HOME_DIR: ${{ runner.temp }}/wing-home
+        run: bash scripts/install-wing.sh
 
       - name: Generate the config the action writes
         env:
           HOME: ${{ runner.temp }}/wing-home
-          LLM_BASE_URL: https://api.openai.com/v1
+          LLM_BASE_URL: https://example.invalid/v1
           LLM_API_KEY: sk-config-guard-not-a-real-key
           # A model name with YAML metacharacters: quoting must survive.
           MODEL: "Qwen/Qwen3.5:32B"
