@@ -20,7 +20,7 @@ mkdir -p "${CONFIG_DIR}"
 #
 # PyYAML handles model names with YAML metacharacters such as
 # `Qwen/Qwen3.5:32B`, `#` and quotes.
-python3 - "${CONFIG_FILE}" <<'PY'
+"${WING_PYTHON:-python3}" -I - "${CONFIG_FILE}" <<'PY'
 import os
 import sys
 

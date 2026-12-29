@@ -47,16 +47,32 @@ jobs:
 
       - name: Create a clean Python environment
         run: |
-          python3 -m venv "${RUNNER_TEMP}/venv"
+          python3 -I -m venv "${RUNNER_TEMP}/venv"
           echo "${RUNNER_TEMP}/venv/bin" >> "${GITHUB_PATH}"
+          echo "WING_PYTHON=${RUNNER_TEMP}/venv/bin/python3" >> "${GITHUB_ENV}"
+          # A caller's checkout may contain modules named pip or yaml.
+          mkdir "${RUNNER_TEMP}/caller"
+          touch "${RUNNER_TEMP}/caller"/{pip,yaml}.py
 
       - name: Install the action dependencies
+        working-directory: ${{ runner.temp }}/caller
         env:
           WING_VERSION: ${{ matrix.wing_version }}
           WING_HOME_DIR: ${{ runner.temp }}/wing-home
-        run: bash scripts/install-wing.sh
+        run: |
+          bash "${GITHUB_WORKSPACE}/scripts/install-wing.sh"
+          "${WING_PYTHON}" -I - <<'PY'
+          import os
+          from importlib.metadata import version
+
+          expected = os.environ["WING_VERSION"]
+          actual = version("wing-agent")
+          if expected and actual != expected:
+              raise SystemExit(f"Expected wing-agent {expected}, got {actual}")
+          PY
 
       - name: Generate the config the action writes
+        working-directory: ${{ runner.temp }}/caller
         env:
           HOME: ${{ runner.temp }}/wing-home
           LLM_BASE_URL: https://example.invalid/v1
@@ -65,7 +81,7 @@ jobs:
           MODEL: "Qwen/Qwen3.5:32B"
         run: |
           mkdir -p "${HOME}"
-          bash scripts/setup-wing-config.sh
+          bash "${GITHUB_WORKSPACE}/scripts/setup-wing-config.sh"
 
       - name: Validate it with the real gateway
         env:

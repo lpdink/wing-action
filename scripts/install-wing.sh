@@ -11,9 +11,9 @@ if [[ -n "${WING_VERSION:-}" ]]; then
   wing_package+="==${WING_VERSION}"
 fi
 
-# setup-wing-config.sh imports yaml directly.
+# The config generator needs PyYAML. Keep the caller's checkout off sys.path.
 echo "Installing ${wing_package} and PyYAML..."
-python3 -m pip install "${wing_package}" PyYAML
+"${WING_PYTHON:-python3}" -I -m pip install "${wing_package}" PyYAML
 
 echo "✓ wing-agent installed"
 wing --version 2>/dev/null || true
